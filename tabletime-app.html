@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TableTime">
+<meta name="theme-color" content="#1A1208">
+<title>TableTime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0F0C07;
+  --bg2: #1A1510;
+  --bg3: #231E16;
+  --bg4: #2E2820;
+  --surface: #2A241C;
+  --surface2: #332D24;
+  --border: rgba(255,220,150,0.1);
+  --border2: rgba(255,220,150,0.18);
+  --gold: #E8B84B;
+  --gold-dim: rgba(232,184,75,0.15);
+  --gold-mid: rgba(232,184,75,0.35);
+  --cream: #FAF0DC;
+  --cream-dim: rgba(250,240,220,0.7);
+  --cream-muted: rgba(250,240,220,0.4);
+  --sage: #7AAF82;
+  --sage-dim: rgba(122,175,130,0.15);
+  --coral: #E07A5F;
+  --coral-dim: rgba(224,122,95,0.15);
+  --sky: #6BA3BE;
+  --sky-dim: rgba(107,163,190,0.15);
+  --lavender: #9B8EC4;
+  --lavender-dim: rgba(155,142,196,0.15);
+  --amber: #D4933A;
+  --amber-dim: rgba(212,147,58,0.15);
+  --r: 14px;
+  --r-sm: 10px;
+  --r-lg: 20px;
+  --font-d: 'Playfair Display', serif;
+  --font-b: 'Nunito', sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{height:100%;overflow:hidden;}
+body{height:100%;background:var(--bg);font-family:var(--font-b);color:var(--cream);overflow:hidden;position:fixed;width:100%;}
+
+/* SHELL */
+.shell{display:flex;flex-direction:column;height:100%;padding-top:var(--safe-top);}
+.status-bar{height:0;}
+
+/* HEADER */
+.app-header{
+  padding:16px 20px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.app-logo{font-family:var(--font-d);font-size:22px;font-weight:700;color:var(--gold);letter-spacing:-0.3px;}
+.header-right{display:flex;align-items:center;gap:10px;}
+.gcal-pill{display:flex;align-items:center;gap:5px;background:var(--surface);padding:5px 10px;border-radius:20px;border:1px solid var(--border);}
+.gcal-dot{width:6px;height:6px;border-radius:50%;background:#4ade80;}
+.gcal-txt{font-size:11px;color:var(--cream-muted);}
+.notif-btn{width:32px;height:32px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;}
+
+/* SCROLL AREA */
+.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;}
+.scroll-area::-webkit-scrollbar{display:none;}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  display:flex;background:var(--bg2);
+  border-top:1px solid var(--border);
+  padding-bottom:calc(var(--safe-bottom) + 4px);
+  flex-shrink:0;
+}
+.nav-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 6px;cursor:pointer;transition:all 0.15s;position:relative;}
+.nav-tab .ni{font-size:20px;transition:transform 0.15s;}
+.nav-tab .nl{font-size:10px;color:var(--cream-muted);font-weight:500;transition:color 0.15s;}
+.nav-tab.active .nl{color:var(--gold);}
+.nav-tab.active .ni{transform:scale(1.1);}
+.nav-tab .badge{position:absolute;top:6px;right:calc(50% - 16px);background:var(--coral);color:white;font-size:9px;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+
+/* PAGES */
+.page{display:none;padding:0 0 20px;}
+.page.active{display:block;}
+.page-pad{padding:20px;}
+
+/* SECTION TITLE */
+.section-title{font-family:var(--font-d);font-size:24px;font-weight:600;color:var(--cream);margin-bottom:4px;letter-spacing:-0.3px;}
+.section-sub{font-size:13px;color:var(--cream-muted);margin-bottom:20px;line-height:1.5;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px;}
+.card-gold{border-color:var(--gold-mid);}
+
+/* AI PANEL */
+.ai-banner{background:linear-gradient(135deg,var(--bg3) 0%,var(--surface) 100%);border:1px solid var(--gold-mid);border-radius:var(--r-lg);padding:16px 18px;margin-bottom:16px;position:relative;overflow:hidden;}
+.ai-banner::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:radial-gradient(circle,rgba(232,184,75,0.12) 0%,transparent 70%);}
+.ai-banner-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.ai-pulse{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.8);}}
+.ai-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);font-weight:600;}
+.ai-text{font-size:13px;color:var(--cream-dim);line-height:1.6;}
+.ai-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;}
+.ai-chip{font-size:11px;padding:6px 12px;border-radius:20px;border:1px solid var(--border2);background:rgba(232,184,75,0.06);color:var(--cream-muted);cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.ai-chip:active{background:var(--gold-dim);color:var(--gold);border-color:var(--gold-mid);}
+
+/* WEEK STRIP */
+.week-scroll{display:flex;gap:8px;overflow-x:auto;padding:0 20px 4px;margin:0 -20px;scrollbar-width:none;}
+.week-scroll::-webkit-scrollbar{display:none;}
+.day-pill{flex-shrink:0;width:52px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 4px;text-align:center;cursor:pointer;transition:all 0.2s;}
+.day-pill.active{background:var(--gold);border-color:var(--gold);}
+.day-pill .dp-name{font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:var(--cream-muted);margin-bottom:3px;}
+.day-pill.active .dp-name{color:rgba(15,12,7,0.6);}
+.day-pill .dp-num{font-family:var(--font-d);font-size:18px;font-weight:600;color:var(--cream);margin-bottom:3px;}
+.day-pill.active .dp-num{color:var(--bg);}
+.day-pill .dp-tag{font-size:8px;padding:2px 4px;border-radius:4px;display:inline-block;}
+.tag-fast{background:var(--amber-dim);color:var(--amber);}
+.tag-slow{background:var(--lavender-dim);color:var(--lavender);}
+.tag-busy{background:var(--coral-dim);color:var(--coral);}
+.tag-fam{background:var(--sage-dim);color:var(--sage);}
+.day-pill.active .dp-tag{background:rgba(15,12,7,0.15);color:rgba(15,12,7,0.7);}
+
+/* MEAL ROWS */
+.meal-block{margin-bottom:14px;}
+.meal-block-title{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--cream-muted);font-weight:600;margin-bottom:8px;padding-left:2px;}
+.meal-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.meal-row:last-child{border-bottom:none;}
+.meal-icon{width:42px;height:42px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.mi-b{background:var(--amber-dim);}
+.mi-l{background:var(--sage-dim);}
+.mi-s{background:var(--sky-dim);}
+.mi-d{background:var(--lavender-dim);}
+.meal-info{flex:1;min-width:0;}
+.meal-who{font-size:10px;color:var(--cream-muted);margin-bottom:1px;}
+.meal-name{font-size:13px;font-weight:600;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.meal-meta{font-size:11px;color:var(--cream-muted);margin-top:1px;}
+.pill{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:600;flex-shrink:0;}
+.p-green{background:var(--sage-dim);color:var(--sage);}
+.p-amber{background:var(--amber-dim);color:var(--amber);}
+.p-blue{background:var(--sky-dim);color:var(--sky);}
+.p-gold{background:var(--gold-dim);color:var(--gold);}
+.p-coral{background:var(--coral-dim);color:var(--coral);}
+.p-lav{background:var(--lavender-dim);color:var(--lavender);}
+
+/* STORE FINDER */
+.store-search-box{display:flex;gap:10px;margin-bottom:16px;}
+.loc-input{flex:1;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:12px 14px;font-size:13px;font-family:var(--font-b);color:var(--cream);outline:none;}
+.loc-input::placeholder{color:var(--cream-muted);}
+.loc-input:focus{border-color:var(--gold-mid);}
+.loc-btn{background:var(--gold);border:none;border-radius:var(--r-sm);padding:0 16px;font-size:12px;font-family:var(--font-b);font-weight:600;color:var(--bg);cursor:pointer;white-space:nowrap;}
+.store-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.15s;}
+.store-card.selected{border-color:var(--gold-mid);background:var(--gold-dim);}
+.store-card:active{background:var(--surface2);}
+.store-logo{width:42px;height:42px;border-radius:var(--r-sm);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.store-info{flex:1;min-width:0;}
+.store-name{font-size:14px;font-weight:600;color:var(--cream);}
+.store-detail{font-size:11px;color:var(--cream-muted);margin-top:2px;}
+.store-right{text-align:right;flex-shrink:0;}
+.store-dist{font-size:13px;font-weight:600;color:var(--gold);}
+.store-dist-lbl{font-size:10px;color:var(--cream-muted);}
+.check-circle{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;transition:all 0.15s;flex-shrink:0;}
+.check-circle.on{background:var(--gold);border-color:var(--gold);color:var(--bg);}
+.save-stores-btn{width:100%;padding:15px;background:var(--gold);color:var(--bg);border:none;border-radius:var(--r-sm);font-size:14px;font-family:var(--font-b);font-weight:700;cursor:pointer;margin-top:8px;letter-spacing:0.02em;}
+
+/* TAKEOUT */
+.tab-row{display:flex;gap:8px;margin-bottom:16px;}
+.tab-pill{flex:1;padding:10px 6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);text-align:center;font-size:12px;font-weight:600;color:var(--cream-muted);cursor:pointer;transition:all 0.15s;}
+.tab-pill.active{background:var(--gold-dim);border-color:var(--gold-mid);color:var(--gold);}
+.rest-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all 0.15s;}
+.rest-card:active{background:var(--surface2);}
+.rest-top{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.rest-logo{width:46px;height:46px;border-radius:var(--r-sm);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.rest-name{font-size:14px;font-weight:700;color:var(--cream);}
+.rest-cuisine{font-size:11px;color:var(--cream-muted);margin-top:1px;}
+.rest-meta{display:flex;gap:8px;flex-wrap:wrap;}
+.rest-badge{font-size:10px;padding:3px 8px;border-radius:20px;background:var(--bg3);color:var(--cream-muted);}
+.rest-badge.kid{background:var(--sage-dim);color:var(--sage);}
+.rest-badge.healthy{background:var(--sage-dim);color:var(--sage);}
+.rest-badge.fast{background:var(--amber-dim);color:var(--amber);}
+.rest-rating{margin-left:auto;text-align:right;flex-shrink:0;}
+.rest-stars{font-size:12px;color:var(--gold);}
+.rest-dist{font-size:11px;color:var(--cream-muted);}
+.ai-rec-banner{background:var(--bg3);border:1px solid var(--gold-mid);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:10px;}
+.ai-rec-text{font-size:12px;color:var(--cream-dim);line-height:1.5;}
+.ai-rec-why{font-size:11px;color:var(--gold);margin-top:4px;}
+
+/* VOICE */
+.voice-center{display:flex;flex-direction:column;align-items:center;padding:28px 20px 20px;}
+.mic-ring{width:90px;height:90px;border-radius:50%;border:2px solid var(--border2);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:36px;cursor:pointer;transition:all 0.2s;}
+.mic-ring.on{border-color:var(--sage);background:var(--sage-dim);animation:ring-pulse 1s infinite;}
+@keyframes ring-pulse{0%,100%{box-shadow:0 0 0 0 rgba(122,175,130,0.3);}50%{box-shadow:0 0 0 16px rgba(122,175,130,0);}}
+.mic-status{margin-top:12px;font-size:13px;color:var(--cream-muted);text-align:center;}
+.voice-transcript{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px;margin-top:16px;min-height:58px;width:100%;}
+.vt-label{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--cream-muted);margin-bottom:5px;}
+.vt-text{font-size:13px;color:var(--cream-dim);line-height:1.6;font-style:italic;}
+.voice-reply{background:var(--sage-dim);border:1px solid rgba(122,175,130,0.3);border-radius:var(--r-sm);padding:14px;margin-top:10px;width:100%;}
+.vr-label{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--sage);margin-bottom:5px;font-weight:600;}
+.vr-text{font-size:13px;color:var(--cream-dim);line-height:1.6;}
+.quick-voice{display:flex;flex-direction:column;gap:8px;padding:0 20px;}
+.qv-btn{padding:13px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);text-align:left;font-size:12px;color:var(--cream-muted);font-family:var(--font-b);cursor:pointer;transition:all 0.15s;}
+.qv-btn:active{background:var(--surface2);border-color:var(--border2);}
+.qv-quote{color:var(--cream-dim);font-style:italic;}
+
+/* HEALTH */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.stat-tile{background:var(--surface);border-radius:var(--r-sm);padding:14px 10px;text-align:center;}
+.stat-v{font-family:var(--font-d);font-size:24px;font-weight:600;color:var(--gold);}
+.stat-l{font-size:10px;color:var(--cream-muted);margin-top:2px;}
+.nut-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.nut-label{font-size:11px;color:var(--cream-muted);width:72px;flex-shrink:0;}
+.nut-track{flex:1;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.nut-fill{height:4px;border-radius:2px;}
+.nut-pct{font-size:10px;color:var(--cream-muted);width:28px;text-align:right;}
+.health-tip{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--border);}
+.ht-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.ht-text{font-size:12px;color:var(--cream-muted);line-height:1.6;}
+
+/* GROCERY */
+.groc-store-hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+.groc-store-name{font-size:14px;font-weight:700;color:var(--cream);}
+.groc-store-est{font-size:12px;color:var(--cream-muted);}
+.groc-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.groc-row:last-of-type{border-bottom:none;}
+.groc-check{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border2);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all 0.15s;}
+.groc-check.done{background:var(--sage);border-color:var(--sage);color:white;}
+.groc-name{flex:1;font-size:13px;color:var(--cream);transition:color 0.15s;}
+.groc-name.done{text-decoration:line-through;color:var(--cream-muted);}
+.groc-qty{font-size:11px;color:var(--cream-muted);}
+.order-btn{width:100%;padding:15px;background:var(--gold);color:var(--bg);border:none;border-radius:var(--r-sm);font-size:14px;font-family:var(--font-b);font-weight:700;cursor:pointer;margin-top:14px;letter-spacing:0.02em;}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - var(--safe-top) - 130px);}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch;}
+.chat-msgs::-webkit-scrollbar{display:none;}
+.msg{max-width:82%;padding:11px 14px;border-radius:16px;font-size:13px;line-height:1.6;}
+.msg-user{background:var(--gold);color:var(--bg);align-self:flex-end;border-bottom-right-radius:4px;font-weight:500;}
+.msg-ai{background:var(--surface);border:1px solid var(--border);color:var(--cream-dim);align-self:flex-start;border-bottom-left-radius:4px;}
+.msg-ai.loading{color:var(--cream-muted);font-style:italic;}
+.chat-input-bar{display:flex;gap:8px;padding:10px 16px;background:var(--bg2);border-top:1px solid var(--border);}
+.chat-input{flex:1;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:11px 14px;font-size:13px;font-family:var(--font-b);color:var(--cream);outline:none;}
+.chat-input:focus{border-color:var(--gold-mid);}
+.chat-send{background:var(--gold);border:none;border-radius:var(--r-sm);padding:0 16px;font-size:13px;font-family:var(--font-b);font-weight:700;color:var(--bg);cursor:pointer;}
+.chat-send:disabled{opacity:0.4;}
+
+/* SETTINGS / SETUP */
+.onboard-step{padding:24px 20px;}
+.setup-icon{font-size:48px;text-align:center;margin-bottom:16px;}
+.step-dots{display:flex;justify-content:center;gap:6px;margin-bottom:24px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--bg4);}
+.dot.active{background:var(--gold);width:18px;border-radius:3px;}
+.field-label{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--cream-muted);margin-bottom:6px;font-weight:600;}
+.field-input{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:13px 14px;font-size:14px;font-family:var(--font-b);color:var(--cream);outline:none;margin-bottom:14px;}
+.field-input:focus{border-color:var(--gold-mid);}
+.field-row{display:flex;gap:8px;margin-bottom:8px;}
+.diet-chip{flex:1;padding:10px 4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);text-align:center;font-size:12px;font-weight:500;color:var(--cream-muted);cursor:pointer;transition:all 0.15s;}
+.diet-chip.on{background:var(--sage-dim);border-color:rgba(122,175,130,0.4);color:var(--sage);}
+.primary-btn{width:100%;padding:16px;background:var(--gold);color:var(--bg);border:none;border-radius:var(--r-sm);font-size:15px;font-family:var(--font-b);font-weight:700;cursor:pointer;margin-top:8px;letter-spacing:0.02em;}
+.skip-btn{width:100%;padding:12px;background:transparent;color:var(--cream-muted);border:none;font-size:13px;font-family:var(--font-b);cursor:pointer;margin-top:6px;}
+
+/* MISC */
+.divider{height:1px;background:var(--border);margin:16px 0;}
+.row-between{display:flex;align-items:center;justify-content:space-between;}
+.text-gold{color:var(--gold);}
+.text-muted{color:var(--cream-muted);}
+.mb-12{margin-bottom:12px;}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--safe-bottom) + 80px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:12px 20px;font-size:13px;color:var(--cream-dim);opacity:0;transition:all 0.3s;z-index:999;white-space:nowrap;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;display:none;align-items:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal-sheet{background:var(--bg2);border-radius:var(--r-lg) var(--r-lg) 0 0;width:100%;max-height:85vh;overflow-y:auto;padding:20px 20px calc(var(--safe-bottom) + 20px);}
+.modal-handle{width:36px;height:4px;background:var(--bg4);border-radius:2px;margin:0 auto 20px;}
+.modal-title{font-family:var(--font-d);font-size:20px;font-weight:600;color:var(--cream);margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--cream-muted);margin-bottom:20px;}
+
+/* ANIMATIONS */
+.fade-in{animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- STORE PICKER MODAL -->
+<div class="modal-overlay" id="store-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Choose your stores</div>
+    <div class="modal-sub">We found grocery stores near you. Pick your favourites.</div>
+    <div class="store-search-box">
+      <input class="loc-input" id="modal-zip" placeholder="Enter zip code or city..." value="Staatsburg, NY">
+      <button class="loc-btn" onclick="searchStores()">Search</button>
+    </div>
+    <div id="modal-store-list">
+      <div class="store-card selected" onclick="toggleStore(this,'Hannaford')">
+        <div class="store-logo">🛒</div>
+        <div class="store-info"><div class="store-name">Hannaford</div><div class="store-detail">Hyde Park, NY · Full grocery</div></div>
+        <div class="store-right"><div class="store-dist">3.2</div><div class="store-dist-lbl">miles</div></div>
+        <div class="check-circle on">✓</div>
+      </div>
+      <div class="store-card selected" onclick="toggleStore(this,'Adams Fairacre Farms')">
+        <div class="store-logo">🌿</div>
+        <div class="store-info"><div class="store-name">Adams Fairacre Farms</div><div class="store-detail">Poughkeepsie, NY · Local & organic</div></div>
+        <div class="store-right"><div class="store-dist">5.8</div><div class="store-dist-lbl">miles</div></div>
+        <div class="check-circle on">✓</div>
+      </div>
+      <div class="store-card" onclick="toggleStore(this,'Shop Rite')">
+        <div class="store-logo">🏪</div>
+        <div class="store-info"><div class="store-name">Shop Rite</div><div class="store-detail">Rhinebeck, NY · Budget-friendly</div></div>
+        <div class="store-right"><div class="store-dist">7.1</div><div class="store-dist-lbl">miles</div></div>
+        <div class="check-circle"></div>
+      </div>
+      <div class="store-card" onclick="toggleStore(this,'Trader Joe\'s')">
+        <div class="store-logo">🌺</div>
+        <div class="store-info"><div class="store-name">Trader Joe's</div><div class="store-detail">Poughkeepsie, NY · Specialty items</div></div>
+        <div class="store-right"><div class="store-dist">8.4</div><div class="store-dist-lbl">miles</div></div>
+        <div class="check-circle"></div>
+      </div>
+      <div class="store-card" onclick="toggleStore(this,'Walmart Grocery')">
+        <div class="store-logo">⭐</div>
+        <div class="store-info"><div class="store-name">Walmart Grocery</div><div class="store-detail">Poughkeepsie, NY · Low prices</div></div>
+        <div class="store-right"><div class="store-dist">9.2</div><div class="store-dist-lbl">miles</div></div>
+        <div class="check-circle"></div>
+      </div>
+    </div>
+    <button class="save-stores-btn" onclick="saveStores()">Save my stores →</button>
+  </div>
+</div>
+
+<!-- RESTAURANT DETAIL MODAL -->
+<div class="modal-overlay" id="rest-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="rest-modal-content"></div>
+    <button class="primary-btn" onclick="closeModal('rest-modal');showToast('Opening in Maps...')">Get directions →</button>
+    <button class="skip-btn" onclick="closeModal('rest-modal')">Close</button>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="app-header">
+    <div class="app-logo">TableTime</div>
+    <div class="header-right">
+      <div class="gcal-pill"><div class="gcal-dot"></div><div class="gcal-txt">Cal synced</div></div>
+      <div class="notif-btn" onclick="openModal('store-modal')">🏪</div>
+    </div>
+  </div>
+
+  <div class="scroll-area" id="main-scroll">
+
+    <!-- ===== PLAN PAGE ===== -->
+    <div id="page-plan" class="page active">
+      <div class="page-pad">
+        <div class="section-title">This week</div>
+        <div class="section-sub">Apr 7–13 · Planned around your family calendar</div>
+      </div>
+      <div class="week-scroll" id="week-strip">
+        <div class="day-pill active" onclick="selectDay(this,'mon')"><div class="dp-name">Mon</div><div class="dp-num">7</div><div class="dp-tag tag-busy">Busy</div></div>
+        <div class="day-pill" onclick="selectDay(this,'tue')"><div class="dp-name">Tue</div><div class="dp-num">8</div><div class="dp-tag tag-fast">30m</div></div>
+        <div class="day-pill" onclick="selectDay(this,'wed')"><div class="dp-name">Wed</div><div class="dp-num">9</div><div class="dp-tag tag-busy">Fast</div></div>
+        <div class="day-pill" onclick="selectDay(this,'thu')"><div class="dp-name">Thu</div><div class="dp-num">10</div><div class="dp-tag tag-slow">Slow</div></div>
+        <div class="day-pill" onclick="selectDay(this,'fri')"><div class="dp-name">Fri</div><div class="dp-num">11</div><div class="dp-tag tag-fast">25m</div></div>
+        <div class="day-pill" onclick="selectDay(this,'sat')"><div class="dp-name">Sat</div><div class="dp-num">12</div><div class="dp-tag tag-fam">Fam</div></div>
+        <div class="day-pill" onclick="selectDay(this,'sun')"><div class="dp-name">Sun</div><div class="dp-num">13</div><div class="dp-tag tag-fast">30m</div></div>
+      </div>
+      <div class="page-pad" style="padding-top:16px;">
+        <div class="ai-banner" id="plan-ai-banner">
+          <div class="ai-banner-top"><div class="ai-pulse"></div><div class="ai-label">AI insight · Monday</div></div>
+          <div class="ai-text" id="plan-ai-text">Soccer at 5pm & piano at 4pm — everyone home late. I've planned a 15-min dinner that stays warm, packed energy-rich lunches for the big activity day, and scheduled a post-sport recovery snack at 6:30.</div>
+          <div class="ai-chips">
+            <div class="ai-chip" onclick="goChat('Suggest a different quick dinner for tonight — no chicken')">Different dinner</div>
+            <div class="ai-chip" onclick="goChat('Give me prep instructions for today\\'s lunch boxes')">Prep guide</div>
+            <div class="ai-chip" onclick="switchTab('takeout')">Takeout instead?</div>
+          </div>
+        </div>
+        <div class="card" id="plan-meals-card">
+          <div class="meal-block">
+            <div class="meal-block-title">Breakfast</div>
+            <div class="meal-row"><div class="meal-icon mi-b">🥣</div><div class="meal-info"><div class="meal-who">7:00am · whole family</div><div class="meal-name">Overnight oats with berries & honey</div><div class="meal-meta">5 min · GF · prep tonight</div></div><div class="pill p-green">Healthy</div></div>
+          </div>
+          <div class="meal-block">
+            <div class="meal-block-title">Kids' packed lunches</div>
+            <div class="meal-row"><div class="meal-icon mi-l">🥙</div><div class="meal-info"><div class="meal-who">Emma · GF</div><div class="meal-name">Turkey & avocado rice wrap</div><div class="meal-meta">Apple · carrots · water</div></div><div class="pill p-green">GF</div></div>
+            <div class="meal-row"><div class="meal-icon mi-l">🥗</div><div class="meal-info"><div class="meal-who">Liam · nut-free</div><div class="meal-name">Hummus & veggie sandwich box</div><div class="meal-meta">Grapes · cheese · oat milk</div></div><div class="pill p-blue">Nut-free</div></div>
+          </div>
+          <div class="meal-block">
+            <div class="meal-block-title">After-school snacks</div>
+            <div class="meal-row"><div class="meal-icon mi-s">🍎</div><div class="meal-info"><div class="meal-who">3:30pm · pre-activity</div><div class="meal-name">Apple + sunflower butter & crackers</div><div class="meal-meta">Energy for soccer & piano</div></div><div class="pill p-amber">Energy</div></div>
+            <div class="meal-row"><div class="meal-icon mi-s">🥤</div><div class="meal-info"><div class="meal-who">6:30pm · post-sport</div><div class="meal-name">Berry smoothie + string cheese</div><div class="meal-meta">Recovery until 7pm dinner</div></div><div class="pill p-blue">Recovery</div></div>
+          </div>
+          <div class="meal-block" style="margin-bottom:0;">
+            <div class="meal-block-title">Dinner</div>
+            <div class="meal-row" style="border:none;padding-bottom:0;"><div class="meal-icon mi-d">🌮</div><div class="meal-info"><div class="meal-who">7:00pm · whole family</div><div class="meal-name">Sheet pan chicken tacos</div><div class="meal-meta">15 min · stays warm · GF · 4 servings</div></div><div class="pill p-amber">15 min</div></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+          <button class="ai-chip" style="flex:1;" onclick="goChat('Regenerate this week\\'s full meal plan with more variety')">Regenerate week</button>
+          <button class="ai-chip" style="flex:1;" onclick="switchTab('grocery')">View grocery list</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TAKEOUT PAGE ===== -->
+    <div id="page-takeout" class="page">
+      <div class="page-pad">
+        <div class="section-title">Eat out or takeout</div>
+        <div class="section-sub">Nearby options that work for your family tonight</div>
+        <div class="tab-row">
+          <div class="tab-pill active" id="tab-nearby" onclick="showRestTab('nearby',this)">Nearby</div>
+          <div class="tab-pill" id="tab-delivery" onclick="showRestTab('delivery',this)">Delivery</div>
+          <div class="tab-pill" id="tab-kidseat" onclick="showRestTab('kidseat',this)">Kids eat free</div>
+        </div>
+        <div class="ai-banner">
+          <div class="ai-banner-top"><div class="ai-pulse"></div><div class="ai-label">AI pick for tonight</div></div>
+          <div class="ai-text" id="rest-ai-text">It's a busy Monday — soccer and piano mean you'll be famished by 7pm. I'd skip cooking tonight. Panda Garden does family platters ready in 15 min, and it's kid-approved and GF-friendly.</div>
+        </div>
+        <div id="rest-list">
+          <div class="rest-card" onclick="showRestDetail('panda')">
+            <div class="rest-top">
+              <div class="rest-logo">🥡</div>
+              <div style="flex:1;min-width:0;"><div class="rest-name">Panda Garden</div><div class="rest-cuisine">Chinese · Family platters</div></div>
+              <div class="rest-rating"><div class="rest-stars">★ 4.6</div><div class="rest-dist">1.8 mi</div></div>
+            </div>
+            <div class="rest-meta">
+              <div class="rest-badge fast">15–20 min</div>
+              <div class="rest-badge kid">Kids menu</div>
+              <div class="rest-badge healthy">GF options</div>
+              <div class="rest-badge">~$45 family</div>
+            </div>
+          </div>
+          <div class="rest-card" onclick="showRestDetail('piazza')">
+            <div class="rest-top">
+              <div class="rest-logo">🍕</div>
+              <div style="flex:1;min-width:0;"><div class="rest-name">Piazza Roma</div><div class="rest-cuisine">Italian · Pizza & pasta</div></div>
+              <div class="rest-rating"><div class="rest-stars">★ 4.4</div><div class="rest-dist">2.3 mi</div></div>
+            </div>
+            <div class="rest-meta">
+              <div class="rest-badge fast">25–35 min</div>
+              <div class="rest-badge kid">Kids menu</div>
+              <div class="rest-badge healthy">GF pizza</div>
+              <div class="rest-badge">~$60 family</div>
+            </div>
+          </div>
+          <div class="rest-card" onclick="showRestDetail('freshco')">
+            <div class="rest-top">
+              <div class="rest-logo">🥗</div>
+              <div style="flex:1;min-width:0;"><div class="rest-name">FreshCo Kitchen</div><div class="rest-cuisine">Healthy bowls & wraps</div></div>
+              <div class="rest-rating"><div class="rest-stars">★ 4.7</div><div class="rest-dist">3.1 mi</div></div>
+            </div>
+            <div class="rest-meta">
+              <div class="rest-badge fast">20 min</div>
+              <div class="rest-badge healthy">Whole foods</div>
+              <div class="rest-badge healthy">GF · Nut-free</div>
+              <div class="rest-badge">~$55 family</div>
+            </div>
+          </div>
+          <div class="rest-card" onclick="showRestDetail('burrito')">
+            <div class="rest-top">
+              <div class="rest-logo">🌯</div>
+              <div style="flex:1;min-width:0;"><div class="rest-name">Burrito Bros</div><div class="rest-cuisine">Mexican · Build your own</div></div>
+              <div class="rest-rating"><div class="rest-stars">★ 4.3</div><div class="rest-dist">4.0 mi</div></div>
+            </div>
+            <div class="rest-meta">
+              <div class="rest-badge fast">10–15 min</div>
+              <div class="rest-badge kid">Kids love it</div>
+              <div class="rest-badge healthy">GF bowls</div>
+              <div class="rest-badge">~$40 family</div>
+            </div>
+          </div>
+          <div class="rest-card" onclick="showRestDetail('sushi')">
+            <div class="rest-top">
+              <div class="rest-logo">🍣</div>
+              <div style="flex:1;min-width:0;"><div class="rest-name">Sakura Sushi</div><div class="rest-cuisine">Japanese · Sushi & noodles</div></div>
+              <div class="rest-rating"><div class="rest-stars">★ 4.5</div><div class="rest-dist">4.4 mi</div></div>
+            </div>
+            <div class="rest-meta">
+              <div class="rest-badge fast">30–40 min</div>
+              <div class="rest-badge kid">Kids menu</div>
+              <div class="rest-badge healthy">GF options</div>
+              <div class="rest-badge">~$70 family</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <button class="ai-chip" style="width:100%;text-align:center;padding:12px;" onclick="goChat('Find family-friendly restaurants near Staatsburg NY that have gluten-free options and are good for kids')">Ask AI for more options ↗</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STORES PAGE ===== -->
+    <div id="page-stores" class="page">
+      <div class="page-pad">
+        <div class="section-title">Your stores</div>
+        <div class="section-sub">Grocery lists are split by store and priced automatically</div>
+        <div class="store-search-box">
+          <input class="loc-input" id="page-zip" placeholder="Zip code or city..." value="Staatsburg, NY">
+          <button class="loc-btn" onclick="searchStoresPage()">Find</button>
+        </div>
+        <div id="page-store-list">
+          <div class="store-card selected" onclick="toggleStorePage(this,'Hannaford')">
+            <div class="store-logo">🛒</div>
+            <div class="store-info"><div class="store-name">Hannaford</div><div class="store-detail">Hyde Park, NY · Full grocery</div></div>
+            <div class="store-right"><div class="store-dist">3.2</div><div class="store-dist-lbl">miles</div></div>
+            <div class="check-circle on">✓</div>
+          </div>
+          <div class="store-card selected" onclick="toggleStorePage(this,'Adams Fairacre Farms')">
+            <div class="store-logo">🌿</div>
+            <div class="store-info"><div class="store-name">Adams Fairacre Farms</div><div class="store-detail">Poughkeepsie, NY · Local & organic</div></div>
+            <div class="store-right"><div class="store-dist">5.8</div><div class="store-dist-lbl">miles</div></div>
+            <div class="check-circle on">✓</div>
+          </div>
+          <div class="store-card" onclick="toggleStorePage(this,'Shop Rite')">
+            <div class="store-logo">🏪</div>
+            <div class="store-info"><div class="store-name">Shop Rite</div><div class="store-detail">Rhinebeck, NY · Budget-friendly</div></div>
+            <div class="store-right"><div class="store-dist">7.1</div><div class="store-dist-lbl">miles</div></div>
+            <div class="check-circle"></div>
+          </div>
+          <div class="store-card" onclick="toggleStorePage(this,'Trader Joe\'s')">
+            <div class="store-logo">🌺</div>
+            <div class="store-info"><div class="store-name">Trader Joe's</div><div class="store-detail">Poughkeepsie, NY · Specialty</div></div>
+            <div class="store-right"><div class="store-dist">8.4</div><div class="store-dist-lbl">miles</div></div>
+            <div class="check-circle"></div>
+          </div>
+          <div class="store-card" onclick="toggleStorePage(this,'Walmart Grocery')">
+            <div class="store-logo">⭐</div>
+            <div class="store-info"><div class="store-name">Walmart Grocery</div><div class="store-detail">Poughkeepsie, NY · Low prices</div></div>
+            <div class="store-right"><div class="store-dist">9.2</div><div class="store-dist-lbl">miles</div></div>
+            <div class="check-circle"></div>
+          </div>
+          <div class="store-card" onclick="toggleStorePage(this,'Price Chopper')">
+            <div class="store-logo">✂️</div>
+            <div class="store-info"><div class="store-name">Price Chopper</div><div class="store-detail">Kingston, NY · Weekly deals</div></div>
+            <div class="store-right"><div class="store-dist">12.1</div><div class="store-dist-lbl">miles</div></div>
+            <div class="check-circle"></div>
+          </div>
+        </div>
+        <button class="save-stores-btn" onclick="showToast('✓ Stores saved! Grocery list updated.')">Save my stores →</button>
+        <div class="divider"></div>
+        <div style="margin-bottom:10px;font-size:13px;font-weight:600;color:var(--cream);">Price comparison this week</div>
+        <div class="card">
+          <div class="meal-row" style="padding-top:0;"><div class="meal-icon" style="background:var(--sage-dim);font-size:14px;width:36px;height:36px;">🥇</div><div class="meal-info"><div class="meal-name">Hannaford</div><div class="meal-meta">Best price · 38 items</div></div><div style="text-align:right;"><div style="font-family:var(--font-d);font-size:16px;color:var(--gold);">$67</div><div style="font-size:10px;color:var(--sage);">Save $14</div></div></div>
+          <div class="meal-row"><div class="meal-icon" style="background:var(--amber-dim);font-size:14px;width:36px;height:36px;">🥈</div><div class="meal-info"><div class="meal-name">Adams Fairacre Farms</div><div class="meal-meta">Local & organic · 11 items</div></div><div style="text-align:right;"><div style="font-family:var(--font-d);font-size:16px;color:var(--cream);">$24</div></div></div>
+          <div class="meal-row" style="border:none;padding-bottom:0;"><div class="meal-icon" style="background:var(--bg3);font-size:14px;width:36px;height:36px;">🥉</div><div class="meal-info"><div class="meal-name">Shop Rite</div><div class="meal-meta">Alt option · full basket</div></div><div style="text-align:right;"><div style="font-family:var(--font-d);font-size:16px;color:var(--cream-muted);">$81</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== GROCERY PAGE ===== -->
+    <div id="page-grocery" class="page">
+      <div class="page-pad">
+        <div class="section-title">Grocery list</div>
+        <div class="section-sub">49 items · 2 stores · built from this week's meals</div>
+        <div class="ai-banner">
+          <div class="ai-banner-top"><div class="ai-pulse"></div><div class="ai-label">Shopping insight</div></div>
+          <div class="ai-text">Hannaford is cheapest this week — saving ~$14 vs Shop Rite on the full basket. I've split your list optimally between your two saved stores.</div>
+          <div class="ai-chips">
+            <div class="ai-chip" onclick="showToast('Connecting to Instacart...')">Order via Instacart</div>
+            <div class="ai-chip" onclick="goChat('What can I substitute for out-of-season produce this week?')">Check substitutions</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="groc-store-hdr"><div class="groc-store-name">🛒 Hannaford</div><div class="groc-store-est">38 items · ~$67</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Rolled oats</div><div class="groc-qty">2 lb</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Frozen mixed berries</div><div class="groc-qty">2 bags</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Chicken breast</div><div class="groc-qty">3 lbs</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Salmon fillets</div><div class="groc-qty">4 pcs</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Corn tortillas (GF)</div><div class="groc-qty">2 packs</div></div>
+          <div class="groc-row"><div class="groc-check done" onclick="toggleGroc(this)">✓</div><div class="groc-name done">Quinoa</div><div class="groc-qty">1 bag</div></div>
+          <div class="groc-row"><div class="groc-check done" onclick="toggleGroc(this)">✓</div><div class="groc-name done">Cherry tomatoes</div><div class="groc-qty">1 pint</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Sunflower butter</div><div class="groc-qty">1 jar</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Oat milk</div><div class="groc-qty">2 cartons</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">String cheese sticks</div><div class="groc-qty">1 pack</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Greek yogurt</div><div class="groc-qty">3 tubs</div></div>
+          <button class="order-btn" onclick="showToast('Opening Hannaford on Instacart...')">Order from Hannaford →</button>
+        </div>
+        <div class="card" style="margin-top:0;">
+          <div class="groc-store-hdr"><div class="groc-store-name">🌿 Adams Fairacre Farms</div><div class="groc-store-est">11 items · ~$24</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Local raw honey</div><div class="groc-qty">1 jar</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Free-range eggs</div><div class="groc-qty">2 doz</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Fresh herb bundle</div><div class="groc-qty">mixed</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Local strawberries</div><div class="groc-qty">2 pints</div></div>
+          <div class="groc-row"><div class="groc-check" onclick="toggleGroc(this)"></div><div class="groc-name">Block cheddar</div><div class="groc-qty">1 lb</div></div>
+          <button class="order-btn" onclick="showToast('Opening Adams Fairacre Farms pickup scheduler...')">Schedule Adams pickup →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== AI CHAT PAGE ===== -->
+    <div id="page-chat" class="page" style="padding:0;">
+      <div class="chat-wrap">
+        <div class="chat-msgs" id="chat-msgs">
+          <div class="msg msg-ai fade-in">Hey! I'm your TableTime AI 👋 I know your whole family — Sarah, Tom, Emma (GF, soccer), and Liam (nut-free, swim). I also see your Google Calendar. Ask me anything about meals, nutrition, nearby food, or the kids' preferences!</div>
+          <div class="msg msg-ai" style="animation-delay:0.1s;">Try: <em>"What should we eat tonight — we're all exhausted"</em> or <em>"Is Piazza Roma good for a GF family dinner?"</em></div>
+        </div>
+        <div class="chat-input-bar">
+          <input class="chat-input" id="chat-in" placeholder="Ask about meals, nutrition, nearby food..." onkeydown="if(event.key==='Enter')sendMsg()">
+          <button class="chat-send" id="chat-btn" onclick="sendMsg()">↑</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end scroll-area -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-tab active" id="tab-plan" onclick="switchTab('plan',this)">
+      <div class="ni">📅</div><div class="nl">Plan</div>
+    </div>
+    <div class="nav-tab" id="tab-takeout" onclick="switchTab('takeout',this)">
+      <div class="ni">🍜</div><div class="nl">Eat out</div>
+    </div>
+    <div class="nav-tab" id="tab-stores" onclick="switchTab('stores',this)">
+      <div class="ni">🏪</div><div class="nl">Stores</div>
+    </div>
+    <div class="nav-tab" id="tab-grocery" onclick="switchTab('grocery',this)">
+      <div class="ni">🛒</div><div class="nl">List</div><div class="badge">7</div>
+    </div>
+    <div class="nav-tab" id="tab-chat" onclick="switchTab('chat',this)">
+      <div class="ni">✨</div><div class="nl">AI</div>
+    </div>
+  </nav>
+</div>
+
+<script>
+// ── NAV ──────────────────────────────────────────────
+function switchTab(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const navEl = el || document.getElementById('tab-' + name);
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('main-scroll').scrollTop = 0;
+}
+
+// ── DAY DATA ─────────────────────────────────────────
+const dayData = {
+  mon:{ai:"Soccer at 5pm & piano at 4pm — everyone home late. I've planned a 15-min dinner that stays warm and packed energy-rich lunches for the big activity day.",meals:`<div class="meal-block"><div class="meal-block-title">Breakfast</div><div class="meal-row"><div class="meal-icon mi-b">🥣</div><div class="meal-info"><div class="meal-who">7:00am · whole family</div><div class="meal-name">Overnight oats with berries & honey</div><div class="meal-meta">5 min · GF · prep tonight</div></div><div class="pill p-green">Healthy</div></div></div><div class="meal-block"><div class="meal-block-title">Kids' packed lunches</div><div class="meal-row"><div class="meal-icon mi-l">🥙</div><div class="meal-info"><div class="meal-who">Emma · GF</div><div class="meal-name">Turkey & avocado rice wrap</div><div class="meal-meta">Apple · carrots · water</div></div><div class="pill p-green">GF</div></div><div class="meal-row"><div class="meal-icon mi-l">🥗</div><div class="meal-info"><div class="meal-who">Liam · nut-free</div><div class="meal-name">Hummus & veggie sandwich box</div><div class="meal-meta">Grapes · cheese · oat milk</div></div><div class="pill p-blue">Nut-free</div></div></div><div class="meal-block"><div class="meal-block-title">After-school snacks</div><div class="meal-row"><div class="meal-icon mi-s">🍎</div><div class="meal-info"><div class="meal-who">3:30pm · pre-activity</div><div class="meal-name">Apple + sunflower butter & crackers</div><div class="meal-meta">Energy for soccer & piano</div></div><div class="pill p-amber">Energy</div></div><div class="meal-row"><div class="meal-icon mi-s">🥤</div><div class="meal-info"><div class="meal-who">6:30pm · post-sport</div><div class="meal-name">Berry smoothie + string cheese</div><div class="meal-meta">Recovery until 7pm dinner</div></div><div class="pill p-blue">Recovery</div></div></div><div class="meal-block" style="margin-bottom:0;"><div class="meal-block-title">Dinner</div><div class="meal-row" style="border:none;padding-bottom:0;"><div class="meal-icon mi-d">🌮</div><div class="meal-info"><div class="meal-who">7:00pm · whole family</div><div class="meal-name">Sheet pan chicken tacos</div><div class="meal-meta">15 min · stays warm · GF</div></div><div class="pill p-amber">15 min</div></div></div>`},
+  tue:{ai:"Mom's working from home — she can start dinner mid-afternoon. Kids back at 3:30. A relaxed evening perfect for a proper sit-down meal.",meals:`<div class="meal-block"><div class="meal-block-title">Breakfast</div><div class="meal-row"><div class="meal-icon mi-b">🥣</div><div class="meal-info"><div class="meal-who">7:00am</div><div class="meal-name">Overnight oats with chia & banana</div><div class="meal-meta">5 min · GF</div></div><div class="pill p-green">Healthy</div></div></div><div class="meal-block"><div class="meal-block-title">Kids' packed lunches</div><div class="meal-row"><div class="meal-icon mi-l">🫔</div><div class="meal-info"><div class="meal-who">Emma · GF</div><div class="meal-name">Chicken & rice salad box</div><div class="meal-meta">Mandarin · yogurt · water</div></div><div class="pill p-green">GF</div></div><div class="meal-row"><div class="meal-icon mi-l">🥪</div><div class="meal-info"><div class="meal-who">Liam · nut-free</div><div class="meal-name">Cheese & tomato sandwich</div><div class="meal-meta">Apple · crackers · juice</div></div><div class="pill p-blue">Nut-free</div></div></div><div class="meal-block"><div class="meal-block-title">Snack</div><div class="meal-row"><div class="meal-icon mi-s">🧀</div><div class="meal-info"><div class="meal-who">3:30pm · relaxed evening</div><div class="meal-name">Cheese & rice crackers</div><div class="meal-meta">Light snack · calm night</div></div><div class="pill p-green">Light</div></div></div><div class="meal-block" style="margin-bottom:0;"><div class="meal-block-title">Dinner</div><div class="meal-row" style="border:none;padding-bottom:0;"><div class="meal-icon mi-d">🍝</div><div class="meal-info"><div class="meal-who">6:00pm · whole family</div><div class="meal-name">One-pot pasta primavera</div><div class="meal-meta">30 min · GF pasta available</div></div><div class="pill p-green">30 min</div></div></div>`},
+  wed:{ai:"Liam has swim at 5:30 — home by 7pm. Build-your-own buffet dinner means nobody waits and it's ready in 10 minutes.",meals:`<div class="meal-block"><div class="meal-block-title">Breakfast</div><div class="meal-row"><div class="meal-icon mi-b">🍳</div><div class="meal-info"><div class="meal-who">7:00am</div><div class="meal-name">Scrambled eggs & GF toast</div><div class="meal-meta">10 min · protein boost</div></div><div class="pill p-amber">Protein</div></div></div><div class="meal-block"><div class="meal-block-title">Kids' packed lunches</div><div class="meal-row"><div class="meal-icon mi-l">🥙</div><div class="meal-info"><div class="meal-who">Emma · GF</div><div class="meal-name">Egg salad rice wrap</div><div class="meal-meta">Berries · veggie sticks</div></div><div class="pill p-green">GF</div></div><div class="meal-row"><div class="meal-icon mi-l">🥗</div><div class="meal-info"><div class="meal-who">Liam · nut-free</div><div class="meal-name">Tuna pasta salad box</div><div class="meal-meta">Grapes · cheese stick</div></div><div class="pill p-blue">Nut-free</div></div></div><div class="meal-block"><div class="meal-block-title">Pre-swim snack</div><div class="meal-row"><div class="meal-icon mi-s">🍌</div><div class="meal-info"><div class="meal-who">4:30pm · before swim</div><div class="meal-name">Banana & oat energy bar</div><div class="meal-meta">Slow-release energy · GF</div></div><div class="pill p-amber">Pre-sport</div></div></div><div class="meal-block" style="margin-bottom:0;"><div class="meal-block-title">Dinner</div><div class="meal-row" style="border:none;padding-bottom:0;"><div class="meal-icon mi-d">🌯</div><div class="meal-info"><div class="meal-who">7:00pm · buffet style</div><div class="meal-name">Build-your-own burrito bowls</div><div class="meal-meta">10 min · GF · nut-free</div></div><div class="pill p-amber">10 min</div></div></div>`},
+  thu:{ai:"No activities — everyone home by 5! Best night of the week for a proper family dinner. Slow cooker going since noon.",meals:`<div class="meal-block"><div class="meal-block-title">Breakfast</div><div class="meal-row"><div class="meal-icon mi-b">🥞</div><div class="meal-info"><div class="meal-who">8:00am · relaxed</div><div class="meal-name">GF banana pancakes</div><div class="meal-meta">20 min · kids help make them</div></div><div class="pill p-lav">Family</div></div></div><div class="meal-block"><div class="meal-block-title">Kids' packed lunches</div><div class="meal-row"><div class="meal-icon mi-l">🥙</div><div class="meal-info"><div class="meal-who">Emma · GF</div><div class="meal-name">Leftover chicken rice wrap</div><div class="meal-meta">Strawberries · carrot sticks</div></div><div class="pill p-green">GF</div></div><div class="meal-row"><div class="meal-icon mi-l">🥪</div><div class="meal-info"><div class="meal-who">Liam · nut-free</div><div class="meal-name">Avocado & cheese toastie</div><div class="meal-meta">Apple · yogurt tube</div></div><div class="pill p-blue">Nut-free</div></div></div><div class="meal-block"><div class="meal-block-title">Snack</div><div class="meal-row"><div class="meal-icon mi-s">🫙</div><div class="meal-info"><div class="meal-who">3:30pm</div><div class="meal-name">Greek yogurt with honey & granola</div><div class="meal-meta">High protein · calm evening</div></div><div class="pill p-green">Protein</div></div></div><div class="meal-block" style="margin-bottom:0;"><div class="meal-block-title">Dinner</div><div class="meal-row" style="border:none;padding-bottom:0;"><div class="meal-icon mi-d">🍲</div><div class="meal-info"><div class="meal-who">Start noon · ready 6pm</div><div class="meal-name">Slow cooker chicken tikka masala</div><div class="meal-meta">Set & forget · GF · 6 servings</div></div><div class="pill p-lav">Slow cook</div></div></div>`},
+  fri:{ai:"Kids have early release — home by 1:30. Great day for a fun hot lunch together. Dinner is quick so the weekend can start early!",meals:`<div class="meal-block"><div class="meal-block-title">Breakfast</div><div class="meal-row"><div class="meal-icon mi-b">🥣</div><div class="meal-info"><div class="meal-who">7:00am</div><div class="meal-name">Overnight oats with apple & cinnamon</div><div class="meal-meta">5 min · GF</div></div><div class="pill p-green">Healthy</div></div></div><div class="meal-block"><div class="meal-block-title">Hot lunch at home</div><div class="meal-row"><div class="meal-icon mi-l">🧆</div><div class="meal-info"><div class="meal-who">1:30pm · kids early release</div><div class="meal-name">GF quesadillas with salsa & guac</div><div class="meal-meta">Kids help make · 10 min</div></div><div class="pill p-green">Kid-made</div></div></div><div class="meal-block"><div class="meal-block-title">Friday treat snack</div><div class="meal-row"><div class="meal-icon mi-s">🍿</div><div class="meal-info"><div class="meal-who">4:00pm · movie afternoon</div><div class="meal-name">Air-popped popcorn + fruit skewers</div><div class="meal-meta">GF · no added sugar</div></div><div class="pill p-amber">Treat</div></div></div><div class="meal-block" style="margin-bottom:0;"><div class="meal-block-title">Dinner</div><div class="meal-row" style="border:none;padding-bottom:0;"><div class="meal-icon mi-d">🍔</div><div class="meal-info"><div class="meal-who">6:00pm · whole family</div><div class="meal-name">Turkey smash burgers & sweet potato fries</div><div class="meal-meta">25 min · GF buns available</div></div><div class="pill p-amber">25 min</div></div></div>`},
+  sat:{ai:"Whole family day — no pressure. Big brunch, fun dinner activity. I've made Saturday your best food day of the week.",meals:`<div class="meal-block"><div class="meal-block-title">Brunch</div><div class="meal-row"><div class="meal-icon mi-b">🧇</div><div class="meal-info"><div class="meal-who">10:00am · whole family</div><div class="meal-name">Pancake & waffle bar with toppings</div><div class="meal-meta">40 min · GF options · kids love this</div></div><div class="pill p-lav">Family</div></div></div><div class="meal-block"><div class="meal-block-title">Afternoon snack</div><div class="meal-row"><div class="meal-icon mi-s">🍓</div><div class="meal-info"><div class="meal-who">3:00pm</div><div class="meal-name">Seasonal fruit platter & yogurt dip</div><div class="meal-meta">Fresh · GF · colourful</div></div><div class="pill p-green">Fresh</div></div></div><div class="meal-block" style="margin-bottom:0;"><div class="meal-block-title">Dinner</div><div class="meal-row" style="border:none;padding-bottom:0;"><div class="meal-icon mi-d">🍕</div><div class="meal-info"><div class="meal-who">6:00pm · family cooking night</div><div class="meal-name">Homemade pizza night</div><div class="meal-meta">60 min · GF bases · everyone makes their own</div></div><div class="pill p-lav">Activity</div></div></div>`},
+  sun:{ai:"Dad's traveling today. I've planned something the kids love that Sarah can make solo in 30 minutes.",meals:`<div class="meal-block"><div class="meal-block-title">Breakfast</div><div class="meal-row"><div class="meal-icon mi-b">🥚</div><div class="meal-info"><div class="meal-who">8:30am</div><div class="meal-name">Veggie omelettes & GF toast</div><div class="meal-meta">15 min · high protein</div></div><div class="pill p-amber">Protein</div></div></div><div class="meal-block"><div class="meal-block-title">Lunch</div><div class="meal-row"><div class="meal-icon mi-l">🍜</div><div class="meal-info"><div class="meal-who">12:30pm</div><div class="meal-name">GF chicken noodle soup</div><div class="meal-meta">Cosy Sunday · 20 min</div></div><div class="pill p-green">Cosy</div></div></div><div class="meal-block"><div class="meal-block-title">Sunday treat snack</div><div class="meal-row"><div class="meal-icon mi-s">🍫</div><div class="meal-info"><div class="meal-who">3:30pm</div><div class="meal-name">Dark chocolate & strawberries</div><div class="meal-meta">GF · light treat</div></div><div class="pill p-amber">Treat</div></div></div><div class="meal-block" style="margin-bottom:0;"><div class="meal-block-title">Dinner</div><div class="meal-row" style="border:none;padding-bottom:0;"><div class="meal-icon mi-d">🍝</div><div class="meal-info"><div class="meal-who">6:30pm</div><div class="meal-name">Spaghetti bolognese (GF pasta)</div><div class="meal-meta">30 min · kids' fave · freezer-friendly</div></div><div class="pill p-green">30 min</div></div></div>`}
+};
+
+function selectDay(el, key) {
+  document.querySelectorAll('.day-pill').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('plan-ai-text').textContent = dayData[key].ai;
+  document.getElementById('plan-meals-card').innerHTML = dayData[key].meals;
+}
+
+// ── STORES ───────────────────────────────────────────
+function toggleStore(el, name) {
+  const cc = el.querySelector('.check-circle');
+  const on = cc.classList.contains('on');
+  if (on) { cc.classList.remove('on'); cc.textContent = ''; el.classList.remove('selected'); }
+  else { cc.classList.add('on'); cc.textContent = '✓'; el.classList.add('selected'); }
+}
+function toggleStorePage(el) { toggleStore(el); }
+function searchStores() { showToast('Searching stores near ' + document.getElementById('modal-zip').value + '...'); }
+function searchStoresPage() { showToast('Searching stores near ' + document.getElementById('page-zip').value + '...'); }
+function saveStores() { closeModal('store-modal'); showToast('✓ Stores saved! Grocery list updated.'); }
+
+// ── RESTAURANT TABS ───────────────────────────────────
+function showRestTab(tab, el) {
+  document.querySelectorAll('.tab-pill').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'delivery') { document.getElementById('rest-ai-text').textContent = "DoorDash and Uber Eats both deliver to your area. FreshCo Kitchen has the fastest delivery (22 min) and is fully GF and nut-free — perfect for the whole family."; }
+  else if (tab === 'kidseat') { document.getElementById('rest-ai-text').textContent = "Two spots near you have kids-eat-free deals tonight: Piazza Roma (kids eat free Mon–Wed with adult entrée) and Burrito Bros (kids under 10 eat free after 5pm)."; }
+  else { document.getElementById('rest-ai-text').textContent = "It's a busy Monday — soccer and piano mean you'll be famished by 7pm. Panda Garden does family platters ready in 15 min, GF-friendly and kid-approved."; }
+}
+
+const restDetails = {
+  panda: { emoji:'🥡', name:'Panda Garden', cuisine:'Chinese · Family platters', desc:'Family-run Chinese restaurant known for generous portions and fast service. Their family platters feed 4 easily. GF soy sauce available, separate cooking areas for allergens.', tags:['GF options','Kids menu','Fast pickup','Family platters'], hours:'Open until 9:30pm', address:'12 Market St, Hyde Park NY', phone:'(845) 229-4481' },
+  piazza: { emoji:'🍕', name:'Piazza Roma', cuisine:'Italian · Pizza & pasta', desc:'Authentic Italian with a wood-fired oven. GF pizza bases always available. Kids\' menu has pasta, pizza, and garlic bread. Monday is family night — kids eat free with adult entree.', tags:['GF pizza','Kids eat free Mon','Dine-in & takeout','Wood-fired'], hours:'Open until 10pm', address:'88 Route 9, Rhinebeck NY', phone:'(845) 876-3131' },
+  freshco: { emoji:'🥗', name:'FreshCo Kitchen', cuisine:'Healthy bowls & wraps', desc:'Everything is made fresh daily with local ingredients. 100% gluten-free kitchen. All sauces are nut-free. Family bundle (4 bowls + drinks) is $52 and feeds everyone well.', tags:['100% GF kitchen','Nut-free','Local ingredients','Family bundle'], hours:'Open until 8pm', address:'44 Mill St, Staatsburg NY', phone:'(845) 889-3300' },
+  burrito: { emoji:'🌯', name:'Burrito Bros', cuisine:'Mexican · Build your own', desc:'Fast-casual Mexican where everyone builds their own bowl or burrito. Rice bowls are naturally GF. No nuts in the kitchen. Kids under 10 eat free after 5pm daily.', tags:['GF bowls','Nut-free kitchen','Kids under 10 free','Fast 10–15 min'], hours:'Open until 10pm', address:'201 Main St, Poughkeepsie NY', phone:'(845) 471-2222' },
+  sushi: { emoji:'🍣', name:'Sakura Sushi', cuisine:'Japanese · Sushi & noodles', desc:'Upscale Japanese with a dedicated allergen menu. GF tamari available. Kids love the teriyaki chicken and edamame. Great for a weekend treat — slightly pricier but worth it.', tags:['GF tamari','Allergen menu','Kids teriyaki','Weekend treat'], hours:'Open until 10pm', address:'55 Raymond Ave, Poughkeepsie NY', phone:'(845) 452-9901' }
+};
+
+function showRestDetail(key) {
+  const r = restDetails[key];
+  document.getElementById('rest-modal-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+      <div style="width:56px;height:56px;border-radius:14px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:28px;">${r.emoji}</div>
+      <div><div class="modal-title" style="margin-bottom:2px;">${r.name}</div><div style="font-size:13px;color:var(--cream-muted);">${r.cuisine}</div></div>
+    </div>
+    <p style="font-size:13px;color:var(--cream-muted);line-height:1.7;margin-bottom:14px;">${r.desc}</p>
+    <div class="tag-row" style="margin-bottom:16px;">${r.tags.map(t=>`<div class="rest-badge healthy">${t}</div>`).join('')}</div>
+    <div style="background:var(--surface);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:14px;">
+      <div style="font-size:12px;color:var(--cream-muted);margin-bottom:4px;">📍 ${r.address}</div>
+      <div style="font-size:12px;color:var(--cream-muted);margin-bottom:4px;">📞 ${r.phone}</div>
+      <div style="font-size:12px;color:var(--sage);">🕐 ${r.hours}</div>
+    </div>`;
+  openModal('rest-modal');
+}
+
+// ── GROCERY ───────────────────────────────────────────
+function toggleGroc(el) {
+  const row = el.closest('.groc-row');
+  const name = row.querySelector('.groc-name');
+  if (el.classList.contains('done')) { el.classList.remove('done'); el.textContent=''; name.classList.remove('done'); }
+  else { el.classList.add('done'); el.textContent='✓'; name.classList.add('done'); }
+}
+
+// ── MODALS ────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ── TOAST ─────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── AI CHAT ───────────────────────────────────────────
+const SYS = `You are TableTime, a warm and practical family meal planning AI. You help the Johnson family: Sarah (mom, no shellfish), Tom (dad, sometimes travels), Emma (age 12, gluten-free, soccer & piano), Liam (age 9, nut-free, swim & piano). Their local stores are Hannaford and Adams Fairacre Farms near Staatsburg, NY. Nearby restaurants include Panda Garden, Piazza Roma, FreshCo Kitchen, Burrito Bros, and Sakura Sushi. Their Google Calendar shows: Monday — soccer 5pm, piano 4pm; Wednesday — swim 5:30pm; Thursday — everyone home early; Friday — kids early release 1:30pm; weekends free. Be concise, warm, and specific. Max 3 sentences unless asked for more. Always respect: Emma=GF, Liam=nut-free, Sarah=no shellfish.`;
+
+async function sendMsg() {
+  const inp = document.getElementById('chat-in');
+  const btn = document.getElementById('chat-btn');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = ''; btn.disabled = true;
+  addMsg(text, 'user');
+  const loading = addMsg('Thinking...', 'ai loading');
+  try {
+    const history = getChatHistory();
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:SYS,
+        messages:[...history,{role:'user',content:text}]
+      })
+    });
+    const data = await res.json();
+    loading.textContent = data.content?.[0]?.text || 'Sorry, something went wrong. Try again!';
+    loading.classList.remove('loading');
+  } catch(e) {
+    loading.textContent = 'Something went wrong — please try again.';
+    loading.classList.remove('loading');
+  }
+  btn.disabled = false;
+  inp.focus();
+}
+
+function addMsg(text, type) {
+  const wrap = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = 'msg msg-' + type + ' fade-in';
+  div.textContent = text;
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+  return div;
+}
+
+function getChatHistory() {
+  const msgs = document.querySelectorAll('#chat-msgs .msg');
+  const h = [];
+  msgs.forEach(m => {
+    if (m.classList.contains('msg-user')) h.push({role:'user',content:m.textContent});
+    else if (m.classList.contains('msg-ai') && !m.classList.contains('loading')) h.push({role:'assistant',content:m.textContent});
+  });
+  return h.slice(-12);
+}
+
+function goChat(text) {
+  switchTab('chat');
+  document.getElementById('chat-in').value = text;
+  setTimeout(sendMsg, 150);
+}
+</script>
+</body>
+</html>
