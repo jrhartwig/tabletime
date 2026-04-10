@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TableTime — Business Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C8960A;
+    --gold-light: #FDF6E3;
+    --dark: #1A1208;
+    --bark: #3D2B14;
+    --mid: #7A5C38;
+    --text: #2C1F0E;
+    --muted: #7A6A58;
+    --border: #E8DDD0;
+    --bg: #FDFAF6;
+    --white: #FFFFFF;
+    --green: #2E7D4F;
+    --green-light: #EBF5EF;
+    --blue: #1A5C8A;
+    --blue-light: #E8F0F7;
+    --amber: #B05D00;
+    --amber-light: #FEF3E6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+
+  /* PRINT */
+  @media print {
+    body { background: white; }
+    .no-print { display: none; }
+    .page-break { page-break-before: always; }
+    section { page-break-inside: avoid; }
+  }
+
+  /* LAYOUT */
+  .wrapper { max-width: 860px; margin: 0 auto; padding: 40px 32px 80px; }
+
+  /* COVER */
+  .cover { background: var(--dark); border-radius: 16px; padding: 56px 52px 48px; margin-bottom: 48px; position: relative; overflow: hidden; }
+  .cover::before { content: ''; position: absolute; top: -60px; right: -60px; width: 240px; height: 240px; border-radius: 50%; background: rgba(200,150,10,0.08); }
+  .cover::after { content: ''; position: absolute; bottom: -40px; left: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(200,150,10,0.05); }
+  .cover-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold); font-weight: 600; margin-bottom: 16px; }
+  .cover-title { font-family: 'Playfair Display', serif; font-size: 52px; font-weight: 700; color: #FAF0DC; letter-spacing: -1px; line-height: 1; margin-bottom: 8px; }
+  .cover-title span { color: var(--gold); }
+  .cover-tagline { font-size: 18px; color: rgba(250,240,220,0.65); font-weight: 300; margin-bottom: 36px; margin-top: 12px; }
+  .cover-meta { display: flex; gap: 32px; flex-wrap: wrap; }
+  .cover-stat { }
+  .cover-stat-val { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 600; color: var(--gold); }
+  .cover-stat-lbl { font-size: 12px; color: rgba(250,240,220,0.5); margin-top: 2px; }
+  .cover-divider { width: 48px; height: 2px; background: var(--gold); margin: 28px 0; opacity: 0.4; }
+  .cover-date { font-size: 12px; color: rgba(250,240,220,0.35); }
+
+  /* PRINT BUTTON */
+  .print-bar { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 32px; }
+  .print-btn { padding: 9px 20px; border-radius: 8px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.15s; }
+  .btn-primary { background: var(--dark); color: #FAF0DC; border: none; font-weight: 500; }
+  .btn-primary:hover { background: var(--bark); }
+  .btn-secondary { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--mid); color: var(--text); }
+
+  /* SECTIONS */
+  section { margin-bottom: 48px; }
+  .section-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold); font-weight: 600; margin-bottom: 8px; }
+  h2 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 600; color: var(--text); margin-bottom: 16px; letter-spacing: -0.3px; }
+  h3 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px; margin-top: 20px; }
+  p { font-size: 14px; color: var(--muted); line-height: 1.75; margin-bottom: 12px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* DIVIDER */
+  .rule { height: 1px; background: var(--border); margin: 40px 0; }
+
+  /* HIGHLIGHT BOX */
+  .highlight { background: var(--gold-light); border-left: 3px solid var(--gold); border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 16px 0; }
+  .highlight p { color: var(--bark); font-size: 14px; margin: 0; }
+
+  /* PROBLEM / SOLUTION */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .col-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; }
+  .col-card-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 10px; }
+  .label-red { color: #B02020; }
+  .label-green { color: var(--green); }
+  .col-card ul { padding-left: 0; list-style: none; }
+  .col-card ul li { font-size: 13px; color: var(--muted); padding: 5px 0; border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-start; }
+  .col-card ul li:last-child { border-bottom: none; }
+  .col-card ul li::before { content: ''; flex-shrink: 0; margin-top: 7px; }
+  .problem-li::before { width: 6px; height: 6px; border-radius: 50%; background: #E05050; }
+  .solution-li::before { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  /* FEATURES */
+  .feature-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .feature-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .feature-icon { font-size: 24px; margin-bottom: 10px; }
+  .feature-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .feature-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* PHASES TABLE */
+  .phases { margin: 16px 0; }
+  .phase-row { display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .phase-row:last-child { border-bottom: none; }
+  .phase-num-badge { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; margin-top: 2px; }
+  .ph1 { background: var(--blue-light); color: var(--blue); }
+  .ph2 { background: var(--green-light); color: var(--green); }
+  .ph3 { background: var(--amber-light); color: var(--amber); }
+  .ph4 { background: #F3EEF8; color: #6B3FA0; }
+  .ph5 { background: #E8F4F4; color: #1A7070; }
+  .phase-content { flex: 1; }
+  .phase-title-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap; }
+  .phase-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .phase-tag { font-size: 11px; padding: 2px 9px; border-radius: 20px; }
+  .pt-time { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+  .pt-cost { background: var(--green-light); color: var(--green); }
+  .phase-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* COSTS TABLE */
+  .cost-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  .cost-table th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 8px 12px; border-bottom: 2px solid var(--border); font-weight: 600; }
+  .cost-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+  .cost-table td:first-child { color: var(--text); font-weight: 500; }
+  .cost-table td:last-child { text-align: right; font-weight: 500; color: var(--text); }
+  .cost-table tr.total td { border-top: 2px solid var(--border); border-bottom: none; font-weight: 600; color: var(--text); font-size: 14px; }
+  .cost-table tr.section-header td { background: var(--bg); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); padding: 8px 12px; font-weight: 600; }
+
+  /* REVENUE */
+  .revenue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .rev-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  .rev-icon { font-size: 20px; margin-bottom: 8px; }
+  .rev-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .rev-detail { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 8px; }
+  .rev-amount { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--green); font-weight: 600; }
+
+  /* PROJECTIONS */
+  .proj-row { display: grid; grid-template-columns: 120px 1fr 1fr 1fr; gap: 0; margin: 16px 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .proj-cell { padding: 14px 16px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .proj-cell:last-child { border-right: none; }
+  .proj-cell.header { background: var(--bg); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+  .proj-cell.row-label { background: var(--bg); font-size: 13px; font-weight: 600; color: var(--text); }
+  .proj-cell.last-row { border-bottom: none; }
+  .proj-val { font-size: 15px; font-weight: 600; color: var(--text); }
+  .proj-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* TECH STACK */
+  .tech-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 16px 0; }
+  .tech-card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .tech-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .tech-use { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tech-cost { font-size: 11px; color: var(--green); margin-top: 6px; font-weight: 500; }
+
+  /* MARKET */
+  .stat-row { display: flex; gap: 16px; margin: 16px 0; flex-wrap: wrap; }
+  .market-stat { flex: 1; min-width: 140px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; }
+  .market-val { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--text); }
+  .market-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* COMPETITOR TABLE */
+  .comp-table { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 16px 0; }
+  .comp-row { display: grid; grid-template-columns: 160px 140px 1fr 1fr; }
+  .comp-row.comp-header { background: var(--bg); }
+  .comp-row:not(.comp-header) { border-top: 1px solid var(--border); }
+  .comp-cell { padding: 12px 14px; font-size: 12px; color: var(--muted); line-height: 1.6; border-right: 1px solid var(--border); }
+  .comp-cell:last-child { border-right: none; }
+  .comp-cell strong { color: var(--text); font-size: 13px; }
+  .comp-row.comp-header .comp-cell { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; color: var(--muted); }
+  .comp-gap { color: #8B3A3A; }
+  .comp-tag { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 20px; margin-top: 4px; font-weight: 600; }
+  .comp-closest { background: var(--amber-light); color: var(--amber); }
+  .comp-watch { background: var(--blue-light); color: var(--blue); }
+  @media (max-width: 640px) {
+    .comp-row { grid-template-columns: 1fr 1fr; }
+    .comp-cell:nth-child(3), .comp-cell:nth-child(4) { grid-column: span 1; }
+    .comp-row.comp-header .comp-cell:nth-child(3),
+    .comp-row.comp-header .comp-cell:nth-child(4) { display: none; }
+  }
+
+  /* FOOTER */
+  .footer { text-align: center; padding-top: 40px; border-top: 1px solid var(--border); }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .footer-logo span { color: var(--gold); }
+  .footer-text { font-size: 12px; color: var(--muted); }
+
+  @media (max-width: 640px) {
+    .wrapper { padding: 24px 20px 60px; }
+    .cover { padding: 36px 28px 32px; }
+    .cover-title { font-size: 36px; }
+    .two-col, .feature-grid, .revenue-grid, .tech-grid { grid-template-columns: 1fr; }
+    .proj-row { grid-template-columns: 90px 1fr 1fr 1fr; }
+    .cover-meta { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- PRINT BAR -->
+  <div class="print-bar no-print">
+    <button class="print-btn btn-secondary" onclick="window.print()">Print / Save as PDF</button>
+    <button class="print-btn btn-primary" onclick="window.print()">Download PDF</button>
+  </div>
+
+  <!-- COVER -->
+  <div class="cover">
+    <div class="cover-eyebrow">Business Plan · April 2026</div>
+    <div class="cover-title">Table<span>Time</span></div>
+    <div class="cover-tagline">The AI-powered family meal planner for the real world</div>
+    <div class="cover-divider"></div>
+    <div class="cover-meta">
+      <div class="cover-stat"><div class="cover-stat-val">20 wks</div><div class="cover-stat-lbl">To App Store launch</div></div>
+      <div class="cover-stat"><div class="cover-stat-val">$680</div><div class="cover-stat-lbl">Total setup cost</div></div>
+      <div class="cover-stat"><div class="cover-stat-val">$9,500</div><div class="cover-stat-lbl">Monthly revenue at 1K users</div></div>
+      <div class="cover-stat"><div class="cover-stat-val">96%</div><div class="cover-stat-lbl">Gross margin</div></div>
+    </div>
+    <div class="cover-divider"></div>
+    <div class="cover-date">Confidential — for discussion purposes only</div>
+  </div>
+
+  <!-- THE OPPORTUNITY -->
+  <section>
+    <div class="section-label">The opportunity</div>
+    <h2>Families waste hours every week on meal planning. We fix that.</h2>
+    <p>The average family spends 4–6 hours per week deciding what to eat, buying groceries, and figuring out where to order food from. They juggle multiple calendars, dietary restrictions, picky eaters, and busy schedules — with no tool that understands all of it together.</p>
+    <p>TableTime is the first app that combines AI meal planning, Google Calendar awareness, grocery ordering, kids' lunch packing, nutrition tracking, and local restaurant recommendations — all in one place, personalised to every family member.</p>
+
+    <div class="two-col" style="margin-top:24px;">
+      <div class="col-card">
+        <div class="col-card-label label-red">The problem today</div>
+        <ul>
+          <li><span class="problem-li"></span>No single app plans meals around your actual schedule</li>
+          <li><span class="problem-li"></span>Kids' dietary restrictions are ignored by generic apps</li>
+          <li><span class="problem-li"></span>Grocery lists are built manually, not from meal plans</li>
+          <li><span class="problem-li"></span>Parents forget post-sport snacks, packed lunches, etc.</li>
+          <li><span class="problem-li"></span>Finding family-friendly restaurants is time-consuming</li>
+          <li><span class="problem-li"></span>No memory of what you ordered or ate last week</li>
+        </ul>
+      </div>
+      <div class="col-card">
+        <div class="col-card-label label-green">The TableTime solution</div>
+        <ul>
+          <li><span class="solution-li"></span>AI plans meals around each family member's calendar</li>
+          <li><span class="solution-li"></span>Tracks every member's allergies and dietary needs</li>
+          <li><span class="solution-li"></span>Auto-generates grocery lists and orders via Instacart</li>
+          <li><span class="solution-li"></span>Plans kids' lunches, after-school and sport snacks</li>
+          <li><span class="solution-li"></span>Recommends nearby restaurants with allergy filters</li>
+          <li><span class="solution-li"></span>Remembers everything — reorder any previous week</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- MARKET SIZE -->
+  <section>
+    <div class="section-label">Market size</div>
+    <h2>A massive, underserved market</h2>
+    <p>There are 35 million families with children in the US alone. The meal kit and meal planning market is valued at $19.4 billion and growing at 13% annually. Existing apps like Mealime and Paprika have millions of users but no AI, no calendar integration, and no grocery ordering.</p>
+    <div class="stat-row">
+      <div class="market-stat"><div class="market-val">35M</div><div class="market-lbl">US families with kids</div></div>
+      <div class="market-stat"><div class="market-val">$19.4B</div><div class="market-lbl">Meal planning market</div></div>
+      <div class="market-stat"><div class="market-val">13%</div><div class="market-lbl">Annual growth rate</div></div>
+      <div class="market-stat"><div class="market-val">4–6 hrs</div><div class="market-lbl">Wasted per family per week</div></div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- PRODUCT -->
+  <section>
+    <div class="section-label">The product</div>
+    <h2>Everything a family needs to eat well, stress-free</h2>
+    <p>TableTime is a mobile app (iOS and Android) with a web version. It connects to Google Calendar, local grocery stores, and nearby restaurants — and uses Claude AI to make every decision feel effortless and personalised.</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <div class="feature-name">Calendar-aware meal planning</div>
+        <div class="feature-desc">Syncs with every family member's Google Calendar. Busy night = quick meal. Everyone home early = slow cook or family activity.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🥗</div>
+        <div class="feature-name">Full day planning</div>
+        <div class="feature-desc">Plans breakfast, kids' packed lunches, after-school snacks timed to activities, and dinner — every single day.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎤</div>
+        <div class="feature-name">Voice input</div>
+        <div class="feature-desc">Just talk to the app. "Emma's obsessed with quesadillas this week" — the AI updates the whole plan instantly.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛒</div>
+        <div class="feature-name">Smart grocery lists</div>
+        <div class="feature-desc">Auto-built from the meal plan. Split by your chosen local stores with price comparison. Order via Instacart in one tap.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏪</div>
+        <div class="feature-name">Local store finder</div>
+        <div class="feature-desc">Finds the grocery stores closest to you. Shows distance, price comparison, and splits your list optimally across stores.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🍜</div>
+        <div class="feature-name">Eat out & takeout</div>
+        <div class="feature-desc">Nearby restaurants filtered for your family's dietary needs. AI recommends based on tonight's schedule. Kids-eat-free alerts.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🥦</div>
+        <div class="feature-name">Nutrition tracking</div>
+        <div class="feature-desc">Weekly nutrition snapshot for the kids. Tracks protein, fibre, iron, calcium, and vitamins against age-appropriate targets.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📦</div>
+        <div class="feature-name">Order memory</div>
+        <div class="feature-desc">Remembers every grocery order and meal plan. One-tap reorder any previous week. Never forget what worked.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✨</div>
+        <div class="feature-name">AI assistant</div>
+        <div class="feature-desc">Ask anything — "what should the kids eat before a big game?" The AI knows your whole family and answers in seconds.</div>
+      </div>
+    </div>
+
+    <div class="highlight">
+      <p><strong>Key differentiator:</strong> TableTime is the only app that knows your family's schedule, dietary needs, local stores, and food preferences all at once — and uses that to make every meal decision automatically. Competitors offer one or two of these; we offer all of them, connected.</p>
+    </div>
+  </section>
+
+  <div class="rule page-break"></div>
+
+  <!-- BUILD PLAN -->
+  <section>
+    <div class="section-label">Build plan</div>
+    <h2>20 weeks from today to App Store launch</h2>
+    <p>Built as a single React Native codebase using Expo — one development effort that ships on both iOS and Android simultaneously. The web version (already built and working) launches first as a Progressive Web App to gain early users and feedback.</p>
+
+    <div class="phases">
+      <div class="phase-row">
+        <div class="phase-num-badge ph1">1</div>
+        <div class="phase-content">
+          <div class="phase-title-row">
+            <div class="phase-name">Foundation — backend &amp; auth</div>
+            <div class="phase-tag pt-time">Weeks 1–4</div>
+            <div class="phase-tag pt-cost">~$120 setup</div>
+          </div>
+          <div class="phase-desc">Supabase database and user authentication. Google OAuth for sign-in. Google Calendar API integration to read family events. Family profile builder — members, dietary restrictions, preferences. Deploy API backend to Vercel.</div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="phase-num-badge ph2">2</div>
+        <div class="phase-content">
+          <div class="phase-title-row">
+            <div class="phase-name">AI meal planning engine</div>
+            <div class="phase-tag pt-time">Weeks 5–9</div>
+            <div class="phase-tag pt-cost">~$80/month</div>
+          </div>
+          <div class="phase-desc">Claude AI integration for weekly meal plan generation. Voice input via Web Speech API. USDA FoodData nutrition tracking. Smart snack timing engine based on calendar activities. Full AI chat assistant with family context.</div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="phase-num-badge ph3">3</div>
+        <div class="phase-content">
+          <div class="phase-title-row">
+            <div class="phase-name">Store finder, grocery lists &amp; ordering</div>
+            <div class="phase-tag pt-time">Weeks 9–13</div>
+            <div class="phase-tag pt-cost">~$50/month</div>
+          </div>
+          <div class="phase-desc">Google Places API for nearby grocery store search with GPS. Auto-generated grocery lists split by store. Price comparison across stores. Instacart API integration for one-tap ordering. Order history and one-tap reorder.</div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="phase-num-badge ph4">4</div>
+        <div class="phase-content">
+          <div class="phase-title-row">
+            <div class="phase-name">Restaurant finder &amp; takeout</div>
+            <div class="phase-tag pt-time">Weeks 13–16</div>
+            <div class="phase-tag pt-cost">~$30/month</div>
+          </div>
+          <div class="phase-desc">Nearby restaurant search with dietary filters (gluten-free, nut-free, vegan). AI picks best restaurant for tonight based on the family's schedule. DoorDash and Uber Eats deep links. Kids-eat-free database for major chains.</div>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="phase-num-badge ph5">5</div>
+        <div class="phase-content">
+          <div class="phase-title-row">
+            <div class="phase-name">Native iOS &amp; Android app</div>
+            <div class="phase-tag pt-time">Weeks 16–20</div>
+            <div class="phase-tag pt-cost">$124 one-time</div>
+          </div>
+          <div class="phase-desc">Expo React Native build for both platforms. Native microphone for voice input. Push notifications for meal reminders and grocery alerts. App Store and Google Play submission via EAS Submit. App Store assets, screenshots, and listing copy.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- COSTS -->
+  <section>
+    <div class="section-label">Financials</div>
+    <h2>Low cost to launch, high margin to scale</h2>
+
+    <table class="cost-table">
+      <thead>
+        <tr><th>Item</th><th>Description</th><th>Cost</th></tr>
+      </thead>
+      <tbody>
+        <tr class="section-header"><td colspan="3">One-time setup costs</td></tr>
+        <tr><td>Apple Developer Account</td><td>Required for App Store publishing</td><td>$99/year</td></tr>
+        <tr><td>Google Play Developer</td><td>Required for Play Store publishing</td><td>$25 one-time</td></tr>
+        <tr><td>Domain &amp; branding</td><td>tabletime.app or similar</td><td>~$20/year</td></tr>
+        <tr><td>Design assets</td><td>App icon, screenshots, store graphics</td><td>~$0–200</td></tr>
+        <tr class="total"><td colspan="2">Total setup</td><td>~$144–344</td></tr>
+
+        <tr class="section-header"><td colspan="3">Monthly running costs (at launch)</td></tr>
+        <tr><td>Supabase</td><td>Database, auth, storage</td><td>$0–25/month</td></tr>
+        <tr><td>Vercel</td><td>API hosting</td><td>$0–20/month</td></tr>
+        <tr><td>Claude AI (Anthropic)</td><td>~1 plan/week per family × 500 families</td><td>~$10–80/month</td></tr>
+        <tr><td>Google APIs</td><td>Places (stores + restaurants), Calendar</td><td>~$30–80/month</td></tr>
+        <tr><td>Misc (monitoring, email)</td><td>Sentry, Resend, etc.</td><td>~$20/month</td></tr>
+        <tr class="total"><td colspan="2">Total monthly at launch</td><td>~$60–225/month</td></tr>
+
+        <tr class="section-header"><td colspan="3">Monthly running costs (at 1,000 families)</td></tr>
+        <tr><td>All APIs + infrastructure</td><td>Scales sub-linearly with usage caching</td><td>~$350–450/month</td></tr>
+        <tr class="total"><td colspan="2">Total monthly at scale</td><td>~$400/month</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="rule page-break"></div>
+
+  <!-- REVENUE -->
+  <section>
+    <div class="section-label">Revenue model</div>
+    <h2>Four revenue streams, two of them passive</h2>
+
+    <div class="revenue-grid">
+      <div class="rev-card">
+        <div class="rev-icon">📱</div>
+        <div class="rev-name">Family Pro — $9.99/month</div>
+        <div class="rev-detail">Unlimited AI meal planning, voice input, nutrition tracking, Google Calendar sync, multi-store grocery lists. Free tier limited to 1 week planning and 1 store.</div>
+        <div class="rev-amount">$9.99/mo per family</div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-icon">👨‍👩‍👧‍👦</div>
+        <div class="rev-name">Family Plus — $19.99/month</div>
+        <div class="rev-detail">Everything in Pro, plus unlimited members, full meal history export, priority AI, dietitian-reviewed meal plans, and early access to new features.</div>
+        <div class="rev-amount">$19.99/mo per family</div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-icon">🛒</div>
+        <div class="rev-name">Instacart affiliate commission</div>
+        <div class="rev-detail">Earn 1–3% on every grocery order placed through the app. Completely passive — no friction for the user. 500 families × $80/week basket = significant passive income.</div>
+        <div class="rev-amount">1–3% per order</div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-icon">🍜</div>
+        <div class="rev-name">Restaurant referral fees</div>
+        <div class="rev-detail">DoorDash and Uber Eats affiliate programs pay per app-driven order. Local restaurants may pay for featured placement in AI recommendations at scale.</div>
+        <div class="rev-amount">Per order placed</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTIONS -->
+  <section>
+    <div class="section-label">Revenue projections</div>
+    <h2>Path to profitability</h2>
+
+    <div class="proj-row">
+      <div class="proj-cell header"></div>
+      <div class="proj-cell header">Month 6</div>
+      <div class="proj-cell header">Month 12</div>
+      <div class="proj-cell header" style="border-right:none;">Month 24</div>
+
+      <div class="proj-cell row-label">Paying families</div>
+      <div class="proj-cell"><div class="proj-val">150</div><div class="proj-sub">Early adopters</div></div>
+      <div class="proj-cell"><div class="proj-val">600</div><div class="proj-sub">Word of mouth</div></div>
+      <div class="proj-cell" style="border-right:none;"><div class="proj-val">2,500</div><div class="proj-sub">App Store + growth</div></div>
+
+      <div class="proj-cell row-label">Subscription rev.</div>
+      <div class="proj-cell"><div class="proj-val">$1,350</div><div class="proj-sub">/month</div></div>
+      <div class="proj-cell"><div class="proj-val">$6,200</div><div class="proj-sub">/month</div></div>
+      <div class="proj-cell" style="border-right:none;"><div class="proj-val">$25,000</div><div class="proj-sub">/month</div></div>
+
+      <div class="proj-cell row-label">Affiliate rev.</div>
+      <div class="proj-cell"><div class="proj-val">~$180</div><div class="proj-sub">/month</div></div>
+      <div class="proj-cell"><div class="proj-val">~$960</div><div class="proj-sub">/month</div></div>
+      <div class="proj-cell" style="border-right:none;"><div class="proj-val">~$4,000</div><div class="proj-sub">/month</div></div>
+
+      <div class="proj-cell row-label">Running costs</div>
+      <div class="proj-cell"><div class="proj-val">~$120</div><div class="proj-sub">/month</div></div>
+      <div class="proj-cell"><div class="proj-val">~$300</div><div class="proj-sub">/month</div></div>
+      <div class="proj-cell" style="border-right:none;"><div class="proj-val">~$900</div><div class="proj-sub">/month</div></div>
+
+      <div class="proj-cell row-label last-row" style="border-bottom:none;font-size:14px;color:#2E7D4F;">Net profit</div>
+      <div class="proj-cell last-row" style="border-bottom:none;"><div class="proj-val" style="color:#2E7D4F;">~$1,400</div><div class="proj-sub">/month</div></div>
+      <div class="proj-cell last-row" style="border-bottom:none;"><div class="proj-val" style="color:#2E7D4F;">~$6,860</div><div class="proj-sub">/month</div></div>
+      <div class="proj-cell last-row" style="border-bottom:none;border-right:none;"><div class="proj-val" style="color:#2E7D4F;">~$28,100</div><div class="proj-sub">/month</div></div>
+    </div>
+
+    <div class="highlight" style="margin-top:16px;">
+      <p>These projections assume organic growth only — no paid advertising. App Store discovery, parent communities, and word-of-mouth are the primary acquisition channels. A single viral moment in a parenting Facebook group or Reddit thread can drive hundreds of installs overnight.</p>
+    </div>
+  </section>
+
+  <div class="rule page-break"></div>
+
+  <!-- TECH STACK -->
+  <section>
+    <div class="section-label">Technology</div>
+    <h2>Modern, scalable, low-cost tech stack</h2>
+    <p>Built entirely on proven, well-supported platforms. No proprietary lock-in. Every component can be replaced or upgraded independently as the business grows.</p>
+
+    <div class="tech-grid">
+      <div class="tech-card"><div class="tech-name">Expo + React Native</div><div class="tech-use">iOS + Android — single codebase</div><div class="tech-cost">Free</div></div>
+      <div class="tech-card"><div class="tech-name">Claude AI (Anthropic)</div><div class="tech-use">Meal planning, chat, voice AI</div><div class="tech-cost">~$0.02 per family/week</div></div>
+      <div class="tech-card"><div class="tech-name">Supabase</div><div class="tech-use">Database, auth, file storage</div><div class="tech-cost">Free → $25/month</div></div>
+      <div class="tech-card"><div class="tech-name">Vercel + Next.js</div><div class="tech-use">API backend + web hosting</div><div class="tech-cost">Free → $20/month</div></div>
+      <div class="tech-card"><div class="tech-name">Google APIs</div><div class="tech-use">Calendar, Places, OAuth</div><div class="tech-cost">~$30–80/month</div></div>
+      <div class="tech-card"><div class="tech-name">Instacart Connect</div><div class="tech-use">Grocery ordering + affiliate</div><div class="tech-cost">Free + revenue share</div></div>
+      <div class="tech-card"><div class="tech-name">USDA FoodData API</div><div class="tech-use">Nutrition data</div><div class="tech-cost">Free</div></div>
+      <div class="tech-card"><div class="tech-name">Web Speech API</div><div class="tech-use">Voice input (browser-native)</div><div class="tech-cost">Free</div></div>
+      <div class="tech-card"><div class="tech-name">EAS Build</div><div class="tech-use">Cloud app builds + submission</div><div class="tech-cost">Free → $99/month</div></div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- MARKET VIABILITY -->
+  <section>
+    <div class="section-label">Market viability</div>
+    <h2>Will people pay for this?</h2>
+    <p>The short answer is yes — but the subscription is the hard part. Here is an honest assessment of what is working in TableTime's favour and what the real challenges are.</p>
+
+    <div class="two-col" style="margin-top:20px;">
+      <div class="col-card">
+        <div class="col-card-label label-green">What's strongly in our favour</div>
+        <ul>
+          <li><span class="solution-li"></span>The problem is real, universal, and daily — every parent with kids faces it</li>
+          <li><span class="solution-li"></span>The AI + calendar combination is genuinely new — no competitor has it</li>
+          <li><span class="solution-li"></span>Affiliate revenue means we make money even if subscription conversion is low</li>
+          <li><span class="solution-li"></span>Families already spend $10–15 per meal on HelloFresh — $10/month is a far easier sell</li>
+          <li><span class="solution-li"></span>Mealime's 5M downloads at $5.99/month proves families will pay for meal planning help</li>
+        </ul>
+      </div>
+      <div class="col-card">
+        <div class="col-card-label label-red">The honest challenges</div>
+        <ul>
+          <li><span class="problem-li"></span>Subscription fatigue is real — families are cutting subscriptions, not adding them</li>
+          <li><span class="problem-li"></span>Meal planning apps have high churn in the first 30 days — habit change is hard</li>
+          <li><span class="problem-li"></span>Google Calendar dependency excludes Apple Calendar households initially</li>
+          <li><span class="problem-li"></span>Grocery ordering requires trust — users browse before they commit to ordering</li>
+          <li><span class="problem-li"></span>Distribution is the real risk — the App Store has 2 million apps</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:24px;">Who will pay</h3>
+    <p>The primary target is dual-income families with two or more kids, aged 30–45, already paying for at least one subscription service, who cook at home four or more nights a week. This is an estimated 8–12 million households in the US — large, well-defined, and reachable through parenting communities online.</p>
+
+    <h3>How we retain them</h3>
+    <p>The calendar integration and voice input are the retention weapons. They reduce friction enough that the app fits into existing family behaviour rather than requiring new behaviour. The free tier must be genuinely useful so families experience real value before being asked to pay — the goal is to make TableTime feel indispensable within the first week.</p>
+
+    <h3>Distribution strategy</h3>
+    <p>The biggest risk is not whether people want this — it is whether they will find it. The best channels are parenting Facebook groups and subreddits such as r/mealprep and r/family, TikTok and Instagram content showing the app solving real problems in real time, and partnerships with parent bloggers and dietitians. One well-placed video of a parent saying "this app planned my whole week around soccer practice" could drive tens of thousands of downloads overnight with zero ad spend.</p>
+
+    <div class="highlight">
+      <p><strong>The verdict:</strong> The product is viable. The market exists, the problem is real, the revenue model has multiple legs, and the AI differentiation is genuine. If TableTime can reach 500 paying families, the unit economics work extremely well and the business is profitable from day one. That is a realistic 12-month target for a focused founder.</p>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- COMPETITIVE LANDSCAPE -->
+  <section>
+    <div class="section-label">Competitive landscape</div>
+    <h2>The competitors — and why none of them do this</h2>
+    <p>No competitor connects calendar awareness, AI meal planning, kids' lunches, snack scheduling, grocery ordering, store finding, and restaurant recommendations in one app. Every existing app does one or two of these. TableTime does all of them connected — and the connection is where the value lives.</p>
+
+    <h3>Direct meal planning apps</h3>
+
+    <div class="comp-table">
+      <div class="comp-row comp-header">
+        <div class="comp-cell">App</div>
+        <div class="comp-cell">Users / Revenue</div>
+        <div class="comp-cell">What it does</div>
+        <div class="comp-cell comp-gap">What it lacks</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell"><strong>Mealime</strong><div class="comp-tag comp-closest">Closest competitor</div></div>
+        <div class="comp-cell">5M+ downloads<br>$5.99/month</div>
+        <div class="comp-cell">Weekly meal plans, grocery list generation, dietary filters</div>
+        <div class="comp-cell comp-gap">No AI, no calendar sync, no kids' features, no ordering, no restaurants</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell"><strong>Paprika</strong></div>
+        <div class="comp-cell">Millions of users<br>$5 one-time</div>
+        <div class="comp-cell">Recipe saving, manual meal planning, shopping lists</div>
+        <div class="comp-cell comp-gap">Entirely manual, no AI, no automation — for people who enjoy planning</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell"><strong>Plan to Eat</strong></div>
+        <div class="comp-cell">Loyal niche base<br>$8/month</div>
+        <div class="comp-cell">Manual meal planning, recipe import, shopping list</div>
+        <div class="comp-cell comp-gap">No AI, no calendar, no ordering — requires significant user effort</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell"><strong>Whisk</strong><div class="comp-tag comp-watch">Watch closely</div></div>
+        <div class="comp-cell">Samsung-owned<br>Free</div>
+        <div class="comp-cell">AI recipe suggestions, shopping list, some grocery delivery links</div>
+        <div class="comp-cell comp-gap">No calendar awareness, no kids/family features, no restaurant suggestions. Backed by Samsung but not actively pushed.</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:20px;">Grocery &amp; ordering apps</h3>
+    <p>Instacart, Walmart Grocery, and Amazon Fresh handle the ordering side brilliantly but have zero meal planning. They are the pipe, not the brain. AnyList and OurGroceries are popular shared grocery list apps — purely reactive and manual, with no AI and no planning. These are partners, not competitors.</p>
+
+    <h3>Meal kit services</h3>
+    <p>HelloFresh, Gobble, and EveryPlate charge $10–15 per meal and deliver the ingredients. They are a fundamentally different model — they make money on the food, not software. Families who use meal kits are actually TableTime's best acquisition target: they are already paying to solve this problem and spending far more than $10/month doing it.</p>
+
+    <h3>Big Tech — the sleeping giant risk</h3>
+    <p>Google owns Calendar and Maps and has not built this. Amazon has Alexa recipe skills but nothing cohesive. Apple has no meal planning product at all. The fact that none of them have entered this space is reassuring for now — but TableTime's best defence is moving fast, building strong user retention through the calendar integration, and owning the "family meal planning AI" brand before a well-funded entrant arrives.</p>
+
+    <div class="highlight">
+      <p><strong>The core insight:</strong> Meal planning is a scheduling problem, not a recipe problem. Every competitor treats it as recipe discovery. TableTime is the first to treat it as family logistics — and that reframing changes everything about how the product works and why families will stick with it.</p>
+    </div>
+
+    <h3 style="margin-top:20px;">TableTime's defensible moat</h3>
+    <p>Once a family's calendars, dietary restrictions, preferences, and order history are inside TableTime, switching to a competitor means starting from scratch. Every week of use makes the AI more personalised and the app more embedded in daily life. This compounding data advantage — combined with the genuine friction of rebuilding a family's profile elsewhere — creates a strong retention moat that grows over time.</p>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- ASK / NEXT STEPS -->
+  <section>
+    <div class="section-label">Next steps</div>
+    <h2>Ready to build</h2>
+    <p>A working prototype of the full app has already been built — the complete UI, AI meal planning, grocery lists, store finder, restaurant recommendations, voice input, and nutrition tracking are all functional. The prototype is available to demo on any iPhone or Android device today.</p>
+    <p>The next step is setting up the backend infrastructure (Phase 1) and beginning user testing with real families. The goal is to have 50 beta families on the app within 8 weeks and launch on the App Store within 20 weeks.</p>
+
+    <div class="two-col" style="margin-top:20px;">
+      <div class="col-card">
+        <div class="col-card-label" style="color:var(--blue);">Immediate priorities</div>
+        <ul>
+          <li><span style="width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:7px;"></span>Set up Supabase backend and Google OAuth</li>
+          <li><span style="width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:7px;"></span>Recruit 20–50 beta families for testing</li>
+          <li><span style="width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:7px;"></span>Apply for Instacart Connect API access</li>
+          <li><span style="width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:7px;"></span>Register Apple and Google developer accounts</li>
+          <li><span style="width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:7px;"></span>Finalize branding and app name</li>
+        </ul>
+      </div>
+      <div class="col-card">
+        <div class="col-card-label" style="color:var(--green);">Success metrics — 12 months</div>
+        <ul>
+          <li><span style="width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:7px;"></span>600+ paying families on the platform</li>
+          <li><span style="width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:7px;"></span>4.5+ star rating on App Store and Play Store</li>
+          <li><span style="width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:7px;"></span>70%+ monthly retention rate</li>
+          <li><span style="width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:7px;"></span>$6,000+ monthly recurring revenue</li>
+          <li><span style="width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:7px;"></span>Instacart affiliate programme active</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-logo">Table<span>Time</span></div>
+    <div class="footer-text">Confidential business plan · April 2026 · For discussion purposes only</div>
+  </div>
+
+</div>
+</body>
+</html>
